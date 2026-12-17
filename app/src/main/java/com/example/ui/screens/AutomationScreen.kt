@@ -67,7 +67,7 @@ fun AutomationScreen(
     var draft by remember { mutableStateOf(config) }
     LaunchedEffect(config) { draft = config }
 
-    val frequencies = listOf(15 to "15m", 30 to "30m", 60 to "1h", 360 to "6h", 1440 to "24h")
+    val frequencies = listOf(1 to "1m (Live)", 15 to "15m", 30 to "30m", 60 to "1h", 360 to "6h", 1440 to "24h")
     val formatter = remember { SimpleDateFormat("MMM dd, HH:mm:ss", Locale.US) }
 
     LazyColumn(
@@ -78,7 +78,7 @@ fun AutomationScreen(
         item {
             SectionHeader(
                 title = "Automation & Logs",
-                subtitle = "Configure scanning cadence, safety thresholds & review execution audit logs"
+                subtitle = "Configure real-time 1-minute offer checks, safety thresholds & audit logs"
             )
         }
 
@@ -91,13 +91,13 @@ fun AutomationScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Local Demo Scheduler",
+                            text = "Real-Time Offer Monitor",
                             style = MaterialTheme.typography.titleMedium,
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Requires backend + Firebase/scraper integrations for live background runs",
+                            text = "Probes official offer URLs & expiry dates every ${draft.scanFrequencyMinutes} minute(s) while active",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )

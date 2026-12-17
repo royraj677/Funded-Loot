@@ -87,7 +87,9 @@ data class PropOfferEntity(
     val evidenceSnippet: String,
     val expiryDate: String,
     val isDemoData: Boolean = true,
-    val discoveredAtMillis: Long = System.currentTimeMillis()
+    val discoveredAtMillis: Long = System.currentTimeMillis(),
+    val lastCheckedMillis: Long = System.currentTimeMillis(),
+    val liveCheckStatus: String = "Awaiting 1m check"
 )
 
 @Entity(tableName = "workflow_nodes")
@@ -127,15 +129,15 @@ data class ContentDraftEntity(
 @Entity(tableName = "automation_config")
 data class AutomationConfigEntity(
     @PrimaryKey val id: Int = 1,
-    val scanFrequencyMinutes: Int = 60,
-    val activeWindowStart: String = "06:00 UTC",
-    val activeWindowEnd: String = "22:00 UTC",
+    val scanFrequencyMinutes: Int = 1,
+    val activeWindowStart: String = "00:00 UTC",
+    val activeWindowEnd: String = "23:59 UTC",
     val notifyNewDiscoveries: Boolean = true,
     val notifyExpiringDeals: Boolean = true,
     val notifyVerificationAlerts: Boolean = true,
     val autoPauseUnverified: Boolean = true,
     val minConfidenceThreshold: Int = 85,
-    val isSchedulerEnabled: Boolean = false
+    val isSchedulerEnabled: Boolean = true
 )
 
 @Entity(tableName = "automation_logs")

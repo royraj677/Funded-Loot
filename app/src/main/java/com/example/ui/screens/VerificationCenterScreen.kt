@@ -48,9 +48,11 @@ import com.example.data.model.PropOfferEntity
 import com.example.data.model.VerificationStatus
 import com.example.ui.components.DemoDataBanner
 import com.example.ui.components.GlassSaasCard
+import com.example.ui.components.RealTimeOfferTickerBar
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPillBadge
 import com.example.ui.components.VerificationBadge
+import com.example.ui.components.formatSyncTime
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CrimsonAlert
 import com.example.ui.theme.CyanSignal
@@ -69,6 +71,14 @@ import com.example.ui.theme.TextSecondary
 fun VerificationCenterScreen(
     offers: List<PropOfferEntity>,
     searchQuery: String,
+    isLiveSyncEnabled: Boolean,
+    isSyncingOffers: Boolean,
+    secondsUntilNextSync: Int,
+    syncIntervalMinutes: Int,
+    lastSyncMillis: Long?,
+    lastSyncStatus: String?,
+    onToggleLiveSync: (Boolean) -> Unit,
+    onSyncNow: () -> Unit,
     onUpdateStatus: (PropOfferEntity, VerificationStatus) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -89,6 +99,19 @@ fun VerificationCenterScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item { DemoDataBanner() }
+
+        item {
+            RealTimeOfferTickerBar(
+                isLiveEnabled = isLiveSyncEnabled,
+                isSyncing = isSyncingOffers,
+                secondsUntilNextSync = secondsUntilNextSync,
+                intervalMinutes = syncIntervalMinutes,
+                lastSyncMillis = lastSyncMillis,
+                lastSyncStatus = lastSyncStatus,
+                onToggleLive = onToggleLiveSync,
+                onSyncNow = onSyncNow
+            )
+        }
 
         item {
             SectionHeader(
@@ -211,6 +234,12 @@ fun VerificationCenterScreen(
                     text = "Evidence: ${offer.evidenceSnippet}",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Live Check: ${offer.liveCheckStatus} (${formatSyncTime(offer.lastCheckedMillis)})",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CyanSignal
                 )
 
                 Spacer(Modifier.height(10.dp))

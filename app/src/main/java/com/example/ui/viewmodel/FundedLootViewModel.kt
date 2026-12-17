@@ -76,6 +76,18 @@ class FundedLootViewModel @JvmOverloads constructor(
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
 
+    private val _isSyncingOffers = MutableStateFlow(false)
+    val isSyncingOffers: StateFlow<Boolean> = _isSyncingOffers.asStateFlow()
+
+    private val _secondsUntilNextSync = MutableStateFlow(60)
+    val secondsUntilNextSync: StateFlow<Int> = _secondsUntilNextSync.asStateFlow()
+
+    private val _lastSyncMillis = MutableStateFlow<Long?>(null)
+    val lastSyncMillis: StateFlow<Long?> = _lastSyncMillis.asStateFlow()
+
+    private val _lastSyncStatusText = MutableStateFlow<String?>(null)
+    val lastSyncStatusText: StateFlow<String?> = _lastSyncStatusText.asStateFlow()
+
     val firms: StateFlow<List<PropFirmEntity>> = repository.observeFirms()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 
@@ -132,6 +144,64 @@ class FundedLootViewModel @JvmOverloads constructor(
     init {
         viewModelScope.launch {
             repository.initialize()
+            runOfferSyncCycle(showToast = false)
+            startRealTimeOfferTicker()
+        }
+    }
+
+    private fun startRealTimeOfferTicker() {
+        viewModelScope.launch {
+            var remainingSeconds = (automationConfig.value.scanFrequencyMinutes.coerceAtLeast(1)) * 60
+            var lastConfiguredInterval = automationConfig.value.scanFrequencyMinutes
+            _secondsUntilNextSync.value = remainingSeconds
+            while (true) {
+                delay(1000L)
+                val cfg = automationConfig.value
+                if (cfg.scanFrequencyMinutes != lastConfiguredInterval) {
+                    lastConfiguredInterval = cfg.scanFrequencyMinutes
+                    remainingSeconds = cfg.scanFrequencyMinutes.coerceAtLeast(1) * 60
+                }
+                if (!cfg.isSchedulerEnabled) {
+                    _secondsUntilNextSync.value = cfg.scanFrequencyMinutes.coerceAtLeast(1) * 60
+                    continue
+                }
+                remainingSeconds -= 1
+                if (remainingSeconds <= 0) {
+                    runOfferSyncCycle(showToast = false)
+                    remainingSeconds = cfg.scanFrequencyMinutes.coerceAtLeast(1) * 60
+                }
+                _secondsUntilNextSync.value = remainingSeconds
+            }
+        }
+    }
+
+    fun syncOffersNow() {
+        viewModelScope.launch {
+            runOfferSyncCycle(showToast = true)
+            _secondsUntilNextSync.value = automationConfig.value.scanFrequencyMinutes.coerceAtLeast(1) * 60
+        }
+    }
+
+    fun toggleRealTimeSync(enabled: Boolean) {
+        val updated = automationConfig.value.copy(isSchedulerEnabled = enabled)
+        updateAutomationConfig(updated)
+        if (enabled) {
+            syncOffersNow()
+        }
+    }
+
+    private suspend fun runOfferSyncCycle(showToast: Boolean) {
+        if (_isSyncingOffers.value) return
+        _isSyncingOffers.value = true
+        try {
+            val report = repository.syncOffersRealTime()
+            _lastSyncMillis.value = report.syncedAtMillis
+            _lastSyncStatusText.value = report.summary
+            if (showToast) {
+                _toastMessage.value = report.summary
+            }
+        } finally {
+            _isSyncingOffers.value = false
         }
     }
 

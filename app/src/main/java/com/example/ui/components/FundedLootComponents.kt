@@ -300,3 +300,123 @@ fun SectionHeader(
         }
     }
 }
+
+@Composable
+fun RealTimeOfferTickerBar(
+    isLiveEnabled: Boolean,
+    isSyncing: Boolean,
+    secondsUntilNextSync: Int,
+    intervalMinutes: Int,
+    lastSyncMillis: Long?,
+    lastSyncStatus: String?,
+    onToggleLive: (Boolean) -> Unit,
+    onSyncNow: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val mins = secondsUntilNextSync / 60
+    val secs = secondsUntilNextSync % 60
+    val countdownFormatted = String.format(java.util.Locale.US, "%02d:%02d", mins, secs)
+    val lastTimeFormatted = lastSyncMillis?.let { formatSyncTime(it) } ?: "Initializing..."
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = CardSurface,
+        border = BorderStroke(
+            1.dp,
+            if (isLiveEnabled) EmeraldLoot.copy(alpha = 0.5f) else BorderSubtle
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(
+                                when {
+                                    isSyncing -> CyanSignal
+                                    isLiveEnabled -> EmeraldLoot
+                                    else -> TextMuted
+                                }
+                            )
+                    )
+                    Column {
+                        Text(
+                            text = if (isLiveEnabled) {
+                                "REAL-TIME OFFER MONITOR (${intervalMinutes}m)"
+                            } else {
+                                "REAL-TIME OFFER MONITOR (PAUSED)"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (isLiveEnabled) EmeraldLoot else TextSecondary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (isSyncing) {
+                                "Probing official URLs & expiry dates..."
+                            } else {
+                                "Next check: $countdownFormatted • Last: $lastTimeFormatted"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextPrimary
+                        )
+                    }
+                }
+                androidx.compose.material3.Switch(
+                    checked = isLiveEnabled,
+                    onCheckedChange = onToggleLive
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = lastSyncStatus ?: "Checks official source URLs & expiry every ${intervalMinutes}m.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(10.dp))
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onSyncNow,
+                    enabled = !isSyncing
+                ) {
+                    if (isSyncing) {
+                        androidx.compose.material3.CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Checking")
+                    } else {
+                        Text("Sync Now")
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun formatSyncTime(millis: Long): String {
+    return java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
+        .format(java.util.Date(millis))
+}
+

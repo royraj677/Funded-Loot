@@ -26,7 +26,7 @@ import kotlinx.coroutines.withContext
         AutomationLogEntity::class,
         ApiIntegrationEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class FundedLootDatabase : RoomDatabase() {
@@ -56,7 +56,10 @@ abstract class FundedLootDatabase : RoomDatabase() {
                     context.applicationContext,
                     FundedLootDatabase::class.java,
                     "funded_loot_db"
-                ).build().also { INSTANCE = it }
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
+                    .also { INSTANCE = it }
             }
         }
     }

@@ -33,6 +33,9 @@ interface FundedLootDao {
     @Query("SELECT * FROM prop_offers ORDER BY discoveredAtMillis DESC")
     fun observeOffers(): Flow<List<PropOfferEntity>>
 
+    @Query("SELECT * FROM prop_offers")
+    suspend fun getOffersSnapshot(): List<PropOfferEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOffers(offers: List<PropOfferEntity>)
 
@@ -41,6 +44,14 @@ interface FundedLootDao {
 
     @Query("UPDATE prop_offers SET verificationStatus = :status, confidenceScore = :confidence, evidenceSnippet = :evidence WHERE id = :offerId")
     suspend fun updateOfferVerification(offerId: String, status: String, confidence: Int, evidence: String)
+
+    @Query("UPDATE prop_offers SET lastCheckedMillis = :checkedAtMillis, liveCheckStatus = :liveStatus, verificationStatus = :verificationStatus WHERE id = :offerId")
+    suspend fun updateOfferLiveCheck(
+        offerId: String,
+        checkedAtMillis: Long,
+        liveStatus: String,
+        verificationStatus: String
+    )
 
     // Workflow Nodes & Edges
     @Query("SELECT * FROM workflow_nodes ORDER BY stepOrder ASC")

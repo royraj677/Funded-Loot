@@ -387,15 +387,15 @@ object SeedDataProvider {
 
     fun buildDefaultAutomationConfig(): AutomationConfigEntity = AutomationConfigEntity(
         id = 1,
-        scanFrequencyMinutes = 60,
-        activeWindowStart = "06:00 UTC",
-        activeWindowEnd = "22:00 UTC",
+        scanFrequencyMinutes = 1,
+        activeWindowStart = "00:00 UTC",
+        activeWindowEnd = "23:59 UTC",
         notifyNewDiscoveries = true,
         notifyExpiringDeals = true,
         notifyVerificationAlerts = true,
         autoPauseUnverified = true,
         minConfidenceThreshold = 85,
-        isSchedulerEnabled = false
+        isSchedulerEnabled = true
     )
 
     fun buildInitialLogs(): List<AutomationLogEntity> {

@@ -128,6 +128,10 @@ fun FundedLootAppShell(
     val apiIntegrations by viewModel.apiIntegrations.collectAsStateWithLifecycle()
     val isResearchRunning by viewModel.isResearchRunning.collectAsStateWithLifecycle()
     val lastResearchSummary by viewModel.lastResearchSummary.collectAsStateWithLifecycle()
+    val isSyncingOffers by viewModel.isSyncingOffers.collectAsStateWithLifecycle()
+    val secondsUntilNextSync by viewModel.secondsUntilNextSync.collectAsStateWithLifecycle()
+    val lastSyncMillis by viewModel.lastSyncMillis.collectAsStateWithLifecycle()
+    val lastSyncStatusText by viewModel.lastSyncStatusText.collectAsStateWithLifecycle()
     val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -206,6 +210,10 @@ fun FundedLootAppShell(
                         apiIntegrations = apiIntegrations,
                         isResearchRunning = isResearchRunning,
                         lastResearchSummary = lastResearchSummary,
+                        isSyncingOffers = isSyncingOffers,
+                        secondsUntilNextSync = secondsUntilNextSync,
+                        lastSyncMillis = lastSyncMillis,
+                        lastSyncStatusText = lastSyncStatusText,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -363,6 +371,10 @@ fun FundedLootAppShell(
                         apiIntegrations = apiIntegrations,
                         isResearchRunning = isResearchRunning,
                         lastResearchSummary = lastResearchSummary,
+                        isSyncingOffers = isSyncingOffers,
+                        secondsUntilNextSync = secondsUntilNextSync,
+                        lastSyncMillis = lastSyncMillis,
+                        lastSyncStatusText = lastSyncStatusText,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -547,6 +559,10 @@ private fun SectionRouter(
     apiIntegrations: List<com.example.data.model.ApiIntegrationEntity>,
     isResearchRunning: Boolean,
     lastResearchSummary: String?,
+    isSyncingOffers: Boolean,
+    secondsUntilNextSync: Int,
+    lastSyncMillis: Long?,
+    lastSyncStatusText: String?,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -556,6 +572,14 @@ private fun SectionRouter(
                 firms = firms,
                 offers = offers,
                 searchQuery = searchQuery,
+                isLiveSyncEnabled = automationConfig.isSchedulerEnabled,
+                isSyncingOffers = isSyncingOffers,
+                secondsUntilNextSync = secondsUntilNextSync,
+                syncIntervalMinutes = automationConfig.scanFrequencyMinutes,
+                lastSyncMillis = lastSyncMillis,
+                lastSyncStatus = lastSyncStatusText,
+                onToggleLiveSync = viewModel::toggleRealTimeSync,
+                onSyncNow = viewModel::syncOffersNow,
                 onNavigate = viewModel::selectSection
             )
             AppSection.AI_AGENT -> AiResearchAgentScreen(
@@ -569,6 +593,14 @@ private fun SectionRouter(
             AppSection.VERIFICATION -> VerificationCenterScreen(
                 offers = offers,
                 searchQuery = searchQuery,
+                isLiveSyncEnabled = automationConfig.isSchedulerEnabled,
+                isSyncingOffers = isSyncingOffers,
+                secondsUntilNextSync = secondsUntilNextSync,
+                syncIntervalMinutes = automationConfig.scanFrequencyMinutes,
+                lastSyncMillis = lastSyncMillis,
+                lastSyncStatus = lastSyncStatusText,
+                onToggleLiveSync = viewModel::toggleRealTimeSync,
+                onSyncNow = viewModel::syncOffersNow,
                 onUpdateStatus = { offer, status -> viewModel.updateOfferVerification(offer, status) }
             )
             AppSection.WORKFLOW -> VisualWorkflowScreen(

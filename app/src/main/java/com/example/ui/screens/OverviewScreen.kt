@@ -55,9 +55,11 @@ import com.example.data.model.VerificationStatus
 import com.example.ui.components.DemoDataBanner
 import com.example.ui.components.GlassSaasCard
 import com.example.ui.components.KpiMetricCard
+import com.example.ui.components.RealTimeOfferTickerBar
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPillBadge
 import com.example.ui.components.VerificationBadge
+import com.example.ui.components.formatSyncTime
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CrimsonAlert
 import com.example.ui.theme.CyanSignal
@@ -78,6 +80,14 @@ fun OverviewScreen(
     firms: List<PropFirmEntity>,
     offers: List<PropOfferEntity>,
     searchQuery: String,
+    isLiveSyncEnabled: Boolean,
+    isSyncingOffers: Boolean,
+    secondsUntilNextSync: Int,
+    syncIntervalMinutes: Int,
+    lastSyncMillis: Long?,
+    lastSyncStatus: String?,
+    onToggleLiveSync: (Boolean) -> Unit,
+    onSyncNow: () -> Unit,
     onNavigate: (AppSection) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -95,6 +105,19 @@ fun OverviewScreen(
     ) {
         item {
             DemoDataBanner()
+        }
+
+        item {
+            RealTimeOfferTickerBar(
+                isLiveEnabled = isLiveSyncEnabled,
+                isSyncing = isSyncingOffers,
+                secondsUntilNextSync = secondsUntilNextSync,
+                intervalMinutes = syncIntervalMinutes,
+                lastSyncMillis = lastSyncMillis,
+                lastSyncStatus = lastSyncStatus,
+                onToggleLive = onToggleLiveSync,
+                onSyncNow = onSyncNow
+            )
         }
 
         item {
@@ -304,11 +327,17 @@ fun OverviewScreen(
                         color = CyanSignal
                     )
                     Text(
-                        text = "CONFIDENCE ${offer.confidenceScore}% • EXP ${offer.expiryDate}",
+                        text = "CONF ${offer.confidenceScore}% • EXP ${offer.expiryDate}",
                         style = MaterialTheme.typography.labelSmall,
                         color = TextMuted
                     )
                 }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "${offer.liveCheckStatus} • Checked ${formatSyncTime(offer.lastCheckedMillis)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextSecondary
+                )
             }
         }
     }
