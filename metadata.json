@@ -1,0 +1,6 @@
+{
+  "name": "Funded Loot",
+  "description": "Dark-themed SaaS intelligence dashboard for worldwide proprietary trading firm deals, AI research, verification, visual workflows, and social content studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
