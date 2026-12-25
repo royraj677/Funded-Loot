@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1110">
+<title>Funded Loot — Verified Prop Firm Offers</title>
+<meta name="description" content="Discover verified prop firm discounts, giveaways and free trials.">
+<style>
+:root{color-scheme:dark;--bg:#0b1110;--panel:#121b18;--line:#26352e;--muted:#9aaba2;--text:#f1f6f2;--green:#9be6ad;--lime:#c5f36a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#244334 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{font-weight:850;letter-spacing:-.7px;font-size:21px}.brand b{color:var(--lime)}.nav small{color:var(--muted)}.hero{padding:76px 0 48px;max-width:790px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(42px,7vw,72px);line-height:1.02;letter-spacing:-3px;margin:18px 0}.hero h1 span{color:var(--lime)}.hero p{color:var(--muted);font-size:18px;max-width:620px}.trust{display:inline-flex;gap:8px;align-items:center;border:1px solid #42634c;background:#14251b;border-radius:99px;padding:7px 12px;color:#c9f4d0;font-size:12px;font-weight:700}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:25px 0 18px}.section-head h2{font-size:26px;letter-spacing:-.8px;margin:0}.section-head p{color:var(--muted);margin:4px 0 0;font-size:14px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}input,select{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px;color:var(--text);font:inherit}input{flex:1;min-width:190px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}.offer{background:linear-gradient(145deg,#17231d,#101714);border:1px solid var(--line);border-radius:17px;padding:20px;min-height:210px;display:flex;flex-direction:column}.tag{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--green);font-weight:800}.offer h3{font-size:19px;line-height:1.25;margin:12px 0 8px}.offer p{color:var(--muted);font-size:14px;margin:0 0 18px}.offer a{margin-top:auto;display:inline-flex;width:max-content;text-decoration:none;background:var(--lime);color:#142016;border-radius:9px;padding:9px 13px;font-size:13px;font-weight:850}.empty,.notice{border:1px dashed #3a4b40;border-radius:16px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:7px}.footer{border-top:1px solid #ffffff12;margin-top:70px;padding:25px 0 40px;color:var(--muted);font-size:13px}.footer strong{color:var(--text)}@media(max-width:600px){.hero{padding:55px 0 35px}.hero h1{letter-spacing:-2px}.section-head{display:block}}
+</style>
+</head>
+<body>
+<header class="wrap nav"><div class="brand">FUNDED <b>LOOT</b></div><small>Global prop firm deals</small></header>
+<main class="wrap">
+<section class="hero"><span class="trust">✓ VERIFIED OFFERS ONLY</span><div class="eyebrow" style="margin-top:22px">Trade smarter. Pay less.</div><h1>Find your next<br><span>funded opportunity.</span></h1><p>Discover prop firm discounts, free trials and funded-account giveaways — with verification at the heart of every listing.</p></section>
+<section><div class="section-head"><div><h2>Latest verified offers</h2><p>Offers appear here only after verification.</p></div></div>
+<div class="controls"><input id="search" type="search" placeholder="Search prop firms or offers…" aria-label="Search offers"><select id="type" aria-label="Filter offer type"><option value="all">All offer types</option><option value="discount">Discounts</option><option value="giveaway">Giveaways</option><option value="free_trial">Free trials</option></select></div>
+<div id="offer-grid" class="grid"><div class="empty"><strong>Loading verified offers…</strong>Please wait while we check the latest listings.</div></div>
+</section>
+</main>
+<footer class="wrap footer"><strong>Funded Loot</strong> · Independent offer discovery. Always confirm terms on the prop firm's official website before purchasing.<br><br>Only verified and published offers are displayed. No offer is guaranteed to remain available.</footer>
+<script>
+const SUPABASE_URL="https://hrhbgyoapespweesnvjv.supabase.co";
+const SUPABASE_KEY="sb_publishable_gtxu6Pst0mfKoToiVraizA_-eNt-5UH";
+const grid=document.getElementById("offer-grid"),search=document.getElementById("search"),type=document.getElementById("type");
+let offers=[];
+const labels={discount:"Discount",giveaway:"Giveaway",free_trial:"Free trial"};
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){const q=search.value.trim().toLowerCase(),t=type.value;const list=offers.filter(o=>(t==="all"||o.offer_type===t)&&[o.firm_name,o.title,o.description].some(v=>String(v||"").toLowerCase().includes(q)));if(!list.length){grid.innerHTML='<div class="empty"><strong>No verified offers found yet.</strong>Check back soon — we publish offers only after verification.</div>';return;}grid.innerHTML=list.map(o=>'<article class="offer"><div class="tag">'+safe(labels[o.offer_type]||"Verified offer")+'</div><h3>'+safe(o.title||o.firm_name)+'</h3><p><b>'+safe(o.firm_name)+'</b><br>'+safe(o.description||"See the official offer details.")+'</p><a href="'+safe(o.official_url)+'" target="_blank" rel="noopener noreferrer">View official offer ↗</a></article>').join("");}
+async function load(){try{const url=SUPABASE_URL+"/rest/v1/prop_offers?select=id,firm_name,title,description,offer_type,official_url,expires_at,published_at&status=eq.published&is_verified=eq.true&order=published_at.desc";const res=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});if(!res.ok)throw new Error("Offers service unavailable");offers=await res.json();render();}catch(e){grid.innerHTML='<div class="empty"><strong>Offers are temporarily unavailable.</strong>Please try again later.</div>';}}
+search.addEventListener("input",render);type.addEventListener("change",render);load();
+</script>
+</body>
+</html>
